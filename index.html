@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTDBOT-AI — Local-First Voice &amp; Clipboard Companion</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --card: #151b24;
+      --border: #273142;
+      --text: #eef2f8;
+      --muted: #98a4b8;
+      --accent: #e59b38;
+      --accent-hover: #f0ab4c;
+      --ok: #34c38f;
+      --warn: #f1b44c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .wrap {
+      width: min(680px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #1b1306;
+      font-weight: 800;
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+    }
+    h1 { margin: 0; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .banner {
+      margin: 16px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(241, 180, 76, 0.12);
+      border: 1px solid rgba(241, 180, 76, 0.35);
+      font-size: 13.5px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    a.btn, button.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #1b1306; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #1e2634; color: var(--text); border-color: #364359; }
+    .btn-secondary:hover { background: #283244; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0f141c;
+      color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .status.online .dot { background: var(--ok); }
+    .status.online { color: var(--ok); border-color: rgba(52, 195, 143, 0.35); }
+    pre {
+      background: #0f141c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #dce4f0;
+    }
+    .links {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .links a { color: var(--accent); text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">
+      <div class="mark">T</div>
+      <div>
+        <h1>TTDBOT-AI</h1>
+        <div class="sub">Local-first voice-assisted pilgrim &amp; clipboard companion</div>
+      </div>
+    </div>
+
+    <div id="status-pill" class="status">
+      <span class="dot"></span>
+      <span id="status-text">Checking local desktop service…</span>
+    </div>
+
+    <div class="banner">
+      <strong>Privacy Note:</strong> This hosted GitHub Pages site cannot directly read your local encrypted SQLite database. Your pilgrim data stays on your computer inside <code>%LOCALAPPDATA%\TTDBOT-AI</code> and is only served on <code>127.0.0.1</code> with explicit pairing.
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="http://127.0.0.1:47821/">Open Local Desktop App</a>
+      <a class="btn btn-secondary" href="./TTDBOT-AI/web/">Open Companion UI Preview</a>
+      <button id="btn-check" class="btn btn-secondary" type="button">Check Local Status</button>
+    </div>
+
+    <p style="margin: 14px 0 6px; font-weight: 600;">Run locally on Windows:</p>
+    <pre>git clone https://github.com/siddharthlingamreddy/TTDVOICE.git
+cd TTDVOICE\TTDBOT-AI
+Start-TTDBOT-AI.bat</pre>
+
+    <div class="links">
+      <a href="https://github.com/siddharthlingamreddy/TTDVOICE">Source Repository</a>
+      <a href="https://ttdevasthanams.ap.gov.in/" target="_blank" rel="noopener noreferrer">Official TTD Portal ↗</a>
+    </div>
+  </main>
+
+  <script>
+    async function checkLocal() {
+      const pill = document.getElementById("status-pill");
+      const text = document.getElementById("status-text");
+      pill.classList.remove("online");
+      text.textContent = "Checking http://127.0.0.1:47821…";
+      try {
+        const res = await fetch("http://127.0.0.1:47821/api/health", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          pill.classList.add("online");
+          text.textContent = "Local desktop service running (" + data.app + " v" + data.version + ")";
+          return;
+        }
+      } catch (_) {}
+      text.textContent = "Local desktop service disconnected — launch Start-TTDBOT-AI.bat on your PC";
+    }
+    document.getElementById("btn-check").addEventListener("click", checkLocal);
+    checkLocal();
+  </script>
+</body>
+</html>
