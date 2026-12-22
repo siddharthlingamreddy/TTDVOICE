@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Local TTDBOT-AI runtime data, keys & logs (never commit)
+*.db
+*.db-wal
+*.db-shm
+*.dpapi
+*.log
+backups/
+window-profile/
+.env
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
