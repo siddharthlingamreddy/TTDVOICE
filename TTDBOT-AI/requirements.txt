@@ -1,0 +1,6 @@
+# Minimal dependencies for TTDBOT-AI backend (uses stdlib sqlite3, ctypes CNG/DPAPI & Win32 clipboard).
+fastapi==0.141.1
+uvicorn==0.53.0
+pydantic==2.13.5
+websockets==16.1.1
+httpx==0.28.1
